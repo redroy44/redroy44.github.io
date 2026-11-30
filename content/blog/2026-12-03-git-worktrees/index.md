@@ -255,8 +255,11 @@ rewrites it, so the disk use grows with every build in every worktree.
 
 I measured it on [rig](https://github.com/0xPlaygrounds/rig), the Rust LLM
 framework I build agents with: a debug `cargo build -p rig-core` (rig-core
-0.47.1, rustc 1.100.0, M1 Pro, 32 GB, no compiler cache). Each number is the
-median of three runs, as cargo reports it.
+0.47.1, rustc 1.100.0, M1 Pro, 32 GB, no compiler cache, incremental
+compilation off with `CARGO_INCREMENTAL=0`). Each number is the median of
+three runs, as cargo reports it. With the default dev profile, which has
+incremental compilation on, the first two rows were 27 s and 22 s in a later
+run on a busier laptop.
 
 | Build                               | Time | Extra disk |
 | ----------------------------------- | ---- | ---------- |
