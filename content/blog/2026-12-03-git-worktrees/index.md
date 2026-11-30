@@ -1,6 +1,6 @@
 +++
-title = "Speeding up your work with git worktrees"
-description = "How git worktrees let you run several tasks and review a colleague's branch at the same time, and how worktrunk hooks make each new checkout ready to use."
+title = "Git worktrees for parallel coding agents, and the files they don't copy"
+description = "Run several agents and reviews at once with git worktrees, and use worktrunk hooks so each new checkout has its .env and build cache."
 date = 2026-12-03
 draft = true
 
@@ -77,9 +77,7 @@ git worktree remove ../myapp.review
 A commit made in one worktree is visible in all the others straight away,
 since they share the object store. There is no push and pull between them.
 
-## Several tasks at once
-
-With worktrees, each task gets its own directory. I start an agent in
+So each task gets its own directory. I start an agent in
 `myapp.feature-a`, another one in `myapp.feature-b`, and keep `myapp` on `main`
 for myself. They don't touch each other's files, and none of them has to wait
 for me to finish something first.
@@ -103,8 +101,15 @@ git worktree add --detach ../myapp.pr-87 FETCH_HEAD
 ```
 
 The worktree stays for all review rounds. After the next push I fetch again
-and run `git -C ../myapp.pr-87 checkout --detach FETCH_HEAD`. When I
-approve, I remove it.
+in the review worktree itself, because git keeps a separate `FETCH_HEAD` for
+each worktree:
+
+```bash
+git -C ../myapp.pr-87 fetch origin pull/87/head
+git -C ../myapp.pr-87 checkout --detach FETCH_HEAD
+```
+
+When I approve, I remove it.
 
 The same works for agents. A review agent gets its own worktree with the
 branch checked out, so it can do more than read the diff. It builds the code,
@@ -135,12 +140,15 @@ creating, merging and removing a worktree.
 The commands I use every day:
 
 ```bash
-wt switch --create feature-a   # new branch and worktree, cd into it
+wt switch --create feature-a   # new branch and worktree, cd into it*
 wt switch feature-a            # back to an existing one
 wt switch pr:87                # a GitHub PR's branch in its own worktree
 wt list                        # all worktrees and their state
 wt remove                      # remove this worktree, delete the branch if merged
 ```
+
+\* The `cd` needs worktrunk's shell integration (`wt config shell install`).
+Without it, `wt` can't change the directory of your shell.
 
 `wt switch pr:87` does the review setup in one command. It finds the PR's
 branch, creates the worktree and moves you into it. For a PR from a fork it
@@ -212,7 +220,8 @@ was made in. A copied venv in a new worktree can import code from the main
 checkout, so the tests run the wrong code and nothing tells you. The worktrunk
 docs say the same and recommend `uv sync` instead, which is fast enough.
 
-So exclude it, and let a hook create a fresh one:
+So exclude it in the user config, next to the copy hook, and let the project
+create a fresh venv:
 
 ```toml
 # ~/.config/worktrunk/config.toml
@@ -222,16 +231,8 @@ exclude = [".venv/"]
 
 ```toml
 # .config/wt.toml in a Python project
-[[post-start]]
-copy = "wt step copy-ignored"
-
-[[post-start]]
-deps = "uv sync"
+post-start = "uv sync"
 ```
-
-The same care applies to `node_modules/` when it has native modules built for
-one path.
-
 ## Copying `target/` without filling the disk
 
 On filesystems with copy-on-write, `copy-ignored` uses reflinks: the copy
@@ -253,23 +254,23 @@ another 8.7 GB each, but a reflinked file stops sharing blocks once a build
 rewrites it, so the disk use grows with every build in every worktree.
 
 I measured it on [rig](https://github.com/0xPlaygrounds/rig), the Rust LLM
-framework I build agents with: a debug `cargo build -p rig-core` (rig-core 0.47.1,
-rustc 1.100.0, M1 Pro, 32 GB, no compiler cache, times as cargo reports them).
+framework I build agents with: a debug `cargo build -p rig-core` (rig-core
+0.47.1, rustc 1.100.0, M1 Pro, 32 GB, no compiler cache). Each number is the
+median of three runs, as cargo reports it.
 
 | Build                               | Time | Extra disk |
 | ----------------------------------- | ---- | ---------- |
-| First build in the main checkout    | 53 s | 511 MB     |
-| New worktree, empty `target/`       | 77 s | 511 MB     |
-| New worktree after `copy-ignored`   | 37 s | ~0         |
+| New worktree, empty `target/`       | 23 s | 524 MB     |
+| New worktree after `copy-ignored`   | 16 s | ~0         |
+| Only the two workspace crates       | 13 s | n/a        |
 
 The copy took 2 seconds for 1048 files and reported "reflinked, no extra
 disk". After it, cargo compiled only the two crates of the rig workspace,
-because their paths changed. Every dependency came from the copy. Rebuilding
-just those two crates in the main checkout takes 24 seconds, so that is the
-floor for this repository. The gap is smaller than the worktrunk docs show,
-because rig-core alone is a large part of the build. These are single runs on
-a busy laptop, so read them as a rough size, not a benchmark. The first two
-rows do the same work; the difference between them is that noise.
+because their paths changed. Every dependency came from the copy. The last
+row is that rebuild alone in the main checkout, so it is the lower limit for
+this repository. The gain is smaller than the worktrunk docs show, because
+rig-core alone is a large part of the build. The bigger the dependency tree
+compared with your own crates, the more the copy saves.
 
 There is another way to share Rust build output: a compiler cache that sits in
 front of `rustc` and is shared by all worktrees. I use
@@ -304,7 +305,7 @@ post.
 
 ## Where to start
 
-Next time someone asks you for a review, don't stash. Run
-`git worktree add --detach ../review origin/their-branch`, review it there, and
-remove it when you're done. If you start doing that every day, install worktrunk and
-add the `copy-ignored` hook.
+Next time someone asks you for a review, don't stash. Run `git fetch`, then
+`git worktree add --detach ../review origin/their-branch`, review it there,
+and remove it when you're done. If you start doing that every day, install
+worktrunk and add the `copy-ignored` hook.

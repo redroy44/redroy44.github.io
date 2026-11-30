@@ -21,7 +21,7 @@ Format and status values: see `ideas/README.md`. This file is public.
 - evidence: RETRO.md so far has 4 PRs (rounds 2+1, 2+6, 1+2, 5+1). Not yet enough: rounds have not gone down. "Stale async continuation after reset" appeared x2 with no rule, then x6, and only then got a rule, which suggests the threshold for adding a rule was too slow.
 - notes: Wait for 10-15 merged PRs. Then check whether classes stop recurring after their rule lands and whether rounds per PR fall. A negative result is still a post. Same stripping rules as above: ticket and PR numbers become "PR 1, PR 2…", no repo names.
 
-## Speeding up your work with git worktrees
+## Git worktrees for parallel coding agents, and the files they don't copy
 - status: drafting
 - post: content/blog/2026-12-03-git-worktrees/index.md
 - added: 2026-11-27
