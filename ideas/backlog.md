@@ -31,7 +31,7 @@ Format and status values: see `ideas/README.md`. This file is public.
 - evidence: plain git worktree commands; wt switch pr:N for reviews; .config/wt.toml with `wt step copy-ignored` in post-start; .worktreeinclude; reflink numbers from the worktrunk docs (to be replaced or backed by the author's own)
 - notes: Release planned for the week of 2026-12-01. No PLACEHOLDERs left. Build numbers measured on rig-core 0.47.1 (single runs, busy laptop). Review flow, hook setup, copy timings and traps now come from the author's own sessions (employer names stripped). Followed by the kache post below.
 
-## Many Rust worktrees, one build cache: kache
+## kache for Rust worktrees: fast new checkouts, slow edits
 - status: drafting
 - post: content/blog/2026-12-10-kache-rust-worktrees.md
 - added: 2026-11-27
@@ -40,7 +40,6 @@ Format and status values: see `ideas/README.md`. This file is public.
 - reader: Rust developers using worktrees, readers of the worktrees post
 - evidence: rig-core 0.47.1 (commit 8b9337d) measured 2026-11-30 with default incremental (medians of 3, edit loops of 4) and with CARGO_INCREMENTAL=0; kache 2.3.0 source and docs; the author's ~/.cargo/config.toml and kache config
 - notes: Short follow-up to the worktrees post, which ends by pointing here. Need the author's setup and numbers.
-||||||| 79589df
 
 ## Leaving nix-darwin for mise without breaking my Mac
 - status: drafting
