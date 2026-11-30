@@ -39,7 +39,7 @@ Format and status values: see `ideas/README.md`. This file is public.
 - claim: kache makes a new Rust worktree fast (10 s vs 27 s on rig-core), but its default config drops incremental compilation, so each edit takes 13 s instead of 4. For agents that edit often, set preserve_incremental and keep copying target/.
 - reader: Rust developers using worktrees, readers of the worktrees post
 - evidence: rig-core 0.47.1 (commit 8b9337d) measured 2026-11-30 with default incremental (medians of 3, edit loops of 4) and with CARGO_INCREMENTAL=0; kache 2.3.0 source and docs; the author's ~/.cargo/config.toml and kache config
-- notes: Short follow-up to the worktrees post, which ends by pointing here. Need the author's setup and numbers.
+- notes: Short follow-up to the worktrees post, which ends by pointing here. NOT READY (2026-11-30): reviewed and fixes applied, but the author wants another look before publishing. Do not run /blog-publish on it until the author says so.
 
 ## Leaving nix-darwin for mise without breaking my Mac
 - status: drafting
