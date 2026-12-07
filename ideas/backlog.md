@@ -22,8 +22,8 @@ Format and status values: see `ideas/README.md`. This file is public.
 - notes: Wait for 10-15 merged PRs. Then check whether classes stop recurring after their rule lands and whether rounds per PR fall. A negative result is still a post. Same stripping rules as above: ticket and PR numbers become "PR 1, PR 2…", no repo names.
 
 ## Git worktrees for parallel coding agents, and the files they don't copy
-- status: drafting
-- post: content/blog/2026-12-03-git-worktrees/index.md
+- status: published
+- post: /blog/git-worktrees/
 - added: 2026-11-27
 - source: the author's daily workflow: parallel agent tasks and reviewing colleagues' branches, with worktrunk
 - claim: With agents doing the typing, the limit is how many branches you can have open at once. Worktrees remove that limit, and worktrunk's copy-ignored hook makes each new checkout usable right away.

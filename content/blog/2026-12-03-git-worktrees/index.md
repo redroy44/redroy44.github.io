@@ -1,8 +1,7 @@
 +++
 title = "Git worktrees for parallel coding agents, and the files they don't copy"
 description = "Run several agents and reviews at once with git worktrees, and use worktrunk hooks so each new checkout has its .env and build cache."
-date = 2026-12-03
-draft = true
+date = 2026-12-07
 
 [taxonomies]
 tags = ["git", "workflow", "ai-agents"]
