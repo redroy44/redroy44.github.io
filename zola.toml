@@ -64,7 +64,7 @@ email = ""
 # Umami Cloud analytics (cookie-free). The website ID from Umami's
 # Settings, Websites, Edit. Empty turns analytics off. The script is added
 # only by `zola build` and only counts visits on the base_url domain.
-umami_website_id = ""
+umami_website_id = "48b3c330-c065-4a94-80a7-d13eb98f55c6"
 
 # A short role line shown under your name on the home page.
 role = "AI Engineer · Rust"
