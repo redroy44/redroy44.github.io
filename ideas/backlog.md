@@ -31,15 +31,15 @@ Format and status values: see `ideas/README.md`. This file is public.
 - evidence: plain git worktree commands; wt switch pr:N for reviews; .config/wt.toml with `wt step copy-ignored` in post-start; .worktreeinclude; reflink numbers from the worktrunk docs (to be replaced or backed by the author's own)
 - notes: Release planned for the week of 2026-12-01. No PLACEHOLDERs left. Build numbers measured on rig-core 0.47.1 (single runs, busy laptop). Review flow, hook setup, copy timings and traps now come from the author's own sessions (employer names stripped). Followed by the kache post below.
 
-## Many Rust worktrees, one build cache: kache
-- status: raw
+## kache for Rust worktrees: fast new checkouts, slow edits
+- status: drafting
+- post: content/blog/2026-12-10-kache-rust-worktrees.md
 - added: 2026-11-27
 - source: the author's fix for slow Rust builds across many worktrees
-- claim: (candidate, not confirmed) Copying target/ into every worktree is slow and fills the disk without reflinks; a shared content-addressed cache (kache) makes a fresh worktree's first build fast without the copies.
+- claim: kache makes a new Rust worktree fast (10 s vs 27 s on rig-core), but its default config drops incremental compilation, so each edit takes 13 s instead of 4. For agents that edit often, set preserve_incremental and keep copying target/.
 - reader: Rust developers using worktrees, readers of the worktrees post
-- evidence: kache (github.com/kunobi-ninja/kache); before and after build times and disk use from the author's machine
-- notes: Short follow-up to the worktrees post, which ends by pointing here. Need the author's setup and numbers.
-||||||| 79589df
+- evidence: rig-core 0.47.1 (commit 8b9337d) measured 2026-11-30 with default incremental (medians of 3, edit loops of 4) and with CARGO_INCREMENTAL=0; kache 2.3.0 source and docs; the author's ~/.cargo/config.toml and kache config
+- notes: Short follow-up to the worktrees post, which ends by pointing here. NOT READY (2026-11-30): reviewed and fixes applied, but the author wants another look before publishing. Do not run /blog-publish on it until the author says so.
 
 ## Leaving nix-darwin for mise without breaking my Mac
 - status: drafting
